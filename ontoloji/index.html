@@ -117,15 +117,15 @@ const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,""))
 const b64e=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b)};
 function merge(a,b){const del=[...new Set([...(a.deleted||[]),...(b.deleted||[])])];const m={};[...(a.weeks||[]),...(b.weeks||[])].forEach(w=>{const o=m[w.id];if(!o||(w.u||0)>(o.u||0))m[w.id]=w});return{weeks:Object.values(m).filter(w=>!del.includes(w.id)).sort((x,y)=>(y.week||"").localeCompare(x.week||"")||y.id-x.id),deleted:del}}
 function sync(t,c){const e=$("#sync");if(e){e.textContent=t;e.style.color=c||""}}
-async function ghGet(){const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}?ref=main&t=${Date.now()}`,{headers:{Authorization:"Bearer "+GH.tk(),Accept:"application/vnd.github+json"},cache:"no-store"});if(!r.ok)throw new Error(r.status);const d=await r.json();GH.sha=d.sha;return JSON.parse(b64d(d.content))}
-async function pull(){if(!GH.tk()){sync("● yerel (GitHub bağlı değil)","var(--A)");return}try{sync("↻ çekiliyor…");const R=await ghGet();const M=merge(J,R);const changed=JSON.stringify(M)!==JSON.stringify(R);J=M;localStorage.setItem(KEY,JSON.stringify(J));renderAll();if(changed)await push();else sync("✓ GitHub ile eşit","var(--T)")}catch(e){sync("✗ GitHub: "+e.message+(e.message=="401"||e.message=="404"?" (token?)":""),"var(--Y)")}}
+async function ghGet(){const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}?ref=main&t=${Date.now()}`,{headers:Object.assign({Accept:"application/vnd.github+json"},GH.tk()?{Authorization:"Bearer "+GH.tk()}:{}),cache:"no-store"});if(!r.ok)throw new Error(r.status);const d=await r.json();GH.sha=d.sha;return JSON.parse(b64d(d.content))}
+async function pull(){try{sync("↻ çekiliyor…");const R=await ghGet();const M=merge(J,R);const changed=JSON.stringify(M)!==JSON.stringify(R);J=M;localStorage.setItem(KEY,JSON.stringify(J));renderAll();if(!GH.tk()){sync(changed?"● GitHub okundu · yerel değişiklik yazılmadı (yazma için GitHub)":"✓ GitHub'dan okundu",changed?"var(--A)":"var(--T)");return}if(changed)await push();else sync("✓ GitHub ile eşit","var(--T)")}catch(e){sync("✗ GitHub: "+e.message+(e.message=="401"||e.message=="404"?" (token?)":""),"var(--Y)")}}
 async function push(){if(!GH.tk())return;if(GH.busy){GH.again=true;return}GH.busy=true;sync("↑ kaydediliyor…");
  for(let k=0;k<3;k++){try{if(!GH.sha){const R=await ghGet();J=merge(J,R)}
   const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`,{method:"PUT",headers:{Authorization:"Bearer "+GH.tk(),Accept:"application/vnd.github+json"},body:JSON.stringify({message:"journal "+new Date().toISOString().slice(0,16),content:b64e(JSON.stringify(J,null,1)),sha:GH.sha,branch:"main"})});
   if(r.status==409||r.status==422){GH.sha=null;continue}if(!r.ok)throw new Error(r.status);GH.sha=(await r.json()).content.sha;localStorage.setItem(KEY,JSON.stringify(J));renderAll();sync("✓ GitHub'a kaydedildi "+new Date().toTimeString().slice(0,5),"var(--T)");break}
   catch(e){sync("✗ kaydedilemedi: "+e.message+" (yerelde duruyor)","var(--Y)");break}}
  GH.busy=false;if(GH.again){GH.again=false;push()}}
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(J));push()};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(J));GH.tk()?push():sync("● yerelde kaydedildi · GitHub'a yazmak için token gerekli","var(--A)")};
 const poiHref=p=>p.u?p.u:O.repo+p.p;
 let hidden=new Set();
 $("#principle").textContent=O.principle;
