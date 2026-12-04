@@ -122,7 +122,7 @@ async function pull(){if(!GH.tk()){sync("● yerel (GitHub bağlı değil)","var
 async function push(){if(!GH.tk())return;if(GH.busy){GH.again=true;return}GH.busy=true;sync("↑ kaydediliyor…");
  for(let k=0;k<3;k++){try{if(!GH.sha){const R=await ghGet();J=merge(J,R)}
   const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`,{method:"PUT",headers:{Authorization:"Bearer "+GH.tk(),Accept:"application/vnd.github+json"},body:JSON.stringify({message:"journal "+new Date().toISOString().slice(0,16),content:b64e(JSON.stringify(J,null,1)),sha:GH.sha,branch:"main"})});
-  if(r.status==409||r.status==422){GH.sha=null;continue}if(!r.ok)throw new Error(r.status);GH.sha=(await r.json()).content.sha;localStorage.setItem(KEY,JSON.stringify(J));renderAll();sync("✓ GitHub'a kaydedildi "+new Date().toLocaleTimeString().slice(0,5),"var(--T)");break}
+  if(r.status==409||r.status==422){GH.sha=null;continue}if(!r.ok)throw new Error(r.status);GH.sha=(await r.json()).content.sha;localStorage.setItem(KEY,JSON.stringify(J));renderAll();sync("✓ GitHub'a kaydedildi "+new Date().toTimeString().slice(0,5),"var(--T)");break}
   catch(e){sync("✗ kaydedilemedi: "+e.message+" (yerelde duruyor)","var(--Y)");break}}
  GH.busy=false;if(GH.again){GH.again=false;push()}}
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(J));push()};
