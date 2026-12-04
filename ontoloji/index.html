@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piyasa ontolojisi · Popper haritası</title>
+<style>
+:root{--bg:#f6f3ec;--ink:#1d1c1a;--mut:#6b675f;--line:#ddd6c8;--card:#fffdf8;--T:#2e7d5b;--Y:#b23a3a;--A:#b07a18;--M:#6a5acd;--acc:#2a5db0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 -apple-system,Segoe UI,Inter,Roboto,sans-serif}
+a{color:var(--acc)}
+header{max-width:1100px;margin:auto;padding:26px 20px 6px}
+h1{font-size:23px;margin:0 0 6px}.sub{color:var(--mut);font-size:13px}
+.principle{margin:14px 0 4px;padding:12px 14px;border-left:3px solid var(--ink);background:var(--card);border-radius:0 8px 8px 0;font-size:14.5px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:1100px;margin:auto;padding:8px 20px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav .sp{flex:1}
+main{max-width:1100px;margin:auto;padding:10px 20px 60px}
+.view{display:none}.view.on{display:block}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 9px;border-radius:999px;color:#fff;font-weight:600;white-space:nowrap}
+.st.T{background:var(--T)}.st.Y{background:var(--Y)}.st.A{background:var(--A)}.st.M{background:var(--M)}
+.lg{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut);cursor:pointer;user-select:none}
+.lg.off{opacity:.35}
+section{margin:22px 0}
+section h2{font-size:17px;margin:0 0 2px}
+section .lead{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;position:relative}
+.node.T{border-left:4px solid var(--T)}.node.Y{border-left:4px solid var(--Y)}.node.A{border-left:4px solid var(--A)}.node.M{border-left:4px solid var(--M)}
+.node h3{font-size:14.5px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.kind{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.node p{margin:4px 0;font-size:13.8px}
+.node .ev{font-size:12.5px;color:var(--mut)}
+.node .fx{font-size:12.5px;margin-top:6px;padding:6px 8px;background:#f3eee3;border-radius:6px}
+.poi{margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.poi a{font-size:12.5px;text-decoration:none}.poi a:before{content:"↳ ";color:var(--mut)}
+.poi a:hover{text-decoration:underline}
+.mine{position:absolute;top:9px;right:10px;font-size:11px;color:var(--mut)}
+/* journal */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:15px}
+label{font-size:12.5px;color:var(--mut);display:block;margin:8px 0 3px}
+input,textarea,select{width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff}
+textarea{min-height:56px;resize:vertical}
+.row{display:grid;grid-template-columns:2.2fr .7fr 1.6fr .9fr 1fr;gap:8px;align-items:start}.row label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit;font-size:13.5px}
+.btn.g{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.s{padding:3px 9px;font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px}
+.kpi b{font-size:20px;display:block}.kpi span{font-size:12px;color:var(--mut)}
+.cal{display:flex;align-items:flex-end;gap:6px;height:150px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cal div{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%}
+.cal i{display:block;width:40%;border-radius:3px 3px 0 0}
+.cal i.p{background:#cfc6b4}.cal i.o{background:var(--acc)}
+.cal small{position:absolute;bottom:-18px;font-size:10.5px;color:var(--mut)}
+.muted{color:var(--mut);font-size:12.5px}
+.self li{margin:3px 0;font-size:13.5px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+<h1>Piyasa ontolojisi · Popper haritası</h1>
+<div class="sub">sürüm 2026-12-02 · tek kaynak: mentor/ontology/ontology.json · her düğümün altında geçmiş çalışmaya bağlantı (↳)</div>
+<div class="principle" id="principle"></div>
+</header>
+<nav><div class="in">
+<button data-v="map" class="on">Harita</button>
+<button data-v="journal">Haftalık defter</button>
+<button data-v="score">Kalibrasyon</button>
+<button data-v="audit">Öz-denetim</button>
+<span class="sp"></span>
+<button id="exp" class="g">Dışa aktar</button><button id="imp" class="g">İçe aktar</button>
+<input type="file" id="impf" accept=".json" style="display:none">
+</div></nav>
+<main>
+<div class="view on" id="v-map">
+ <div class="legend" id="legend"></div>
+ <div id="sections"></div>
+</div>
+<div class="view" id="v-journal">
+ <div class="card"><h3>Yeni hafta</h3>
+  <div class="row" style="grid-template-columns:1fr 1fr 1fr">
+   <div><label>Hafta (Pazartesi)</label><input type="date" id="wk"></div>
+   <div><label>Sembol / tema</label><input id="sym" placeholder="AUDNZD, XAU, NAS…"></div>
+   <div><label>Kaynak düğüm (opsiyonel)</label><select id="nodeSel"></select></div>
+  </div>
+  <div id="prompts"></div>
+  <p class="muted" id="hint"></p>
+  <div id="hyps"></div>
+  <button class="btn g" id="addH">+ varsayım</button> <button class="btn" id="saveW">Haftayı kaydet</button>
+ </div>
+ <div class="card"><h3>Kayıtlı haftalar</h3><div id="weeks"><p class="muted">Henüz kayıt yok.</p></div></div>
+</div>
+<div class="view" id="v-score">
+ <div class="card"><h3>Ölçü</h3><p class="muted">Brier = ortalama (olasılık − sonuç)². 0 mükemmel, 0.25 her şeye %50 demek. Beceri = 1 − Brier / taban oran Brier'i (sadece geçmiş isabet oranını söyleseydin). Pozitif beceri = sezgi tabandan iyi.</p><div class="k" id="kpis"></div></div>
+ <div class="card"><h3>Kalibrasyon eğrisi</h3><p class="muted">Gri: söylediğin olasılık · mavi: gerçekleşen oran. Çubuklar eşitse kalibresin.</p><div class="cal" id="cal"></div><div style="height:20px"></div><p class="muted" id="calnote"></p></div>
+ <div class="card"><h3>Düğüm bazında</h3><div id="bynode"></div></div>
+</div>
+<div class="view" id="v-audit">
+ <div class="card"><h3>Haritanın kendini denetimi</h3><ul class="self" id="selfaudit"></ul></div>
+ <div class="card"><h3>Statü envanteri</h3><div id="inventory"></div></div>
+</div>
+</main>
+<script>
+const O={"title": "Piyasa ontolojisi · Popper haritası", "version": "2026-12-02", "repo": "https://github.com/omerkaz/markets/blob/main/", "principle": "Bu harita bir varsayım. Her düğüm ya test edilmiş bir iddia taşır ya da metafizik diye işaretlenir. Metafizik araştırmaya yön verir; işlemin gerekçesi olamaz. Anlatının ölçüsü edge değil, önce kalibrasyondur.", "statuses": {"T": {"label": "Test edildi · hayatta", "desc": "Yanlışlanmaya çalışıldı, henüz yanlışlanmadı. Geçici olarak kabul."}, "Y": {"label": "Yanlışlandı", "desc": "Bizim veride reddedildi. Bırak ya da daha keskin bir formla yeniden kur."}, "A": {"label": "Açık varsayım", "desc": "Test edilebilir formda, henüz ölçülmedi."}, "M": {"label": "Metafizik", "desc": "Bu haliyle yanlışlanamaz. Koşul ve eşik eklenene kadar sadece sezgi kaynağı."}}, "sections": [{"id": "worlds", "title": "1 · Üç dünya", "lead": "Gözlenen tek katman kayıttır. Zihinler izlerini kayda düşürür; teoriler zihinler üzerinden kaydı değiştirir.", "nodes": [{"id": "w1", "name": "Dünya 1 · Kayıt", "kind": "katman", "body": "Emir, işlem, fiyat, hacim, emir defteri. Mum bir varlık değil, kaydın özeti.", "poi": [{"t": "cTrader trendbar verisi (bid)", "p": "research/l4u4_confluence/fetch_bars.py"}, {"t": "TV ↔ cTrader feed paritesi", "p": "research/range_candles/D_feeds_sessions.md"}]}, {"id": "w2", "name": "Dünya 2 · Zihinler", "kind": "katman", "body": "Beklenti, korku, coşku, risk iştahı. Doğrudan gözlenmez; izleri oynaklık, pozisyonlanma ve akışta görünür.", "poi": [{"t": "Kendi hesap denetimi: FOMO, ortalama düşürme", "p": "research/audit_2026-10/REPORT.md"}]}, {"id": "w3", "name": "Dünya 3 · Nesnel içerik", "kind": "katman", "body": "Teoriler, kurallar, göstergeler, merkez bankası çerçeveleri, SMC, Fibonacci, bu müfredat.", "poi": [{"t": "Playlist bilgi tabanı", "p": "mentor/docs/MENTOR_KNOWLEDGE_BASE.md"}, {"t": "SMC Temeli müfredatı", "u": "https://omerkaz.github.io/smc-temeli/"}]}, {"id": "loop", "name": "Refleksif döngü", "kind": "ilişki", "status": "M", "body": "Dünya 3 → Dünya 2 → Dünya 1 → güncellenmiş Dünya 2. Herkes stopu PWH üstüne koyarsa likidite gerçekten orada birikir. Sonuç: hiçbir bulgu kalıcı değildir, ölçüm sürekli olmalı.", "falsifier": "Genel haliyle yanlışlanamaz; özel formları test edilir (bkz. likidite çekimi)."}]}, {"id": "actors", "title": "2 · Aktörler ve güç hiyerarşisi", "lead": "Davranışı psikolojiden değil, amaç + kısıt + ufuktan açıkla (durum mantığı).", "nodes": [{"id": "cb", "name": "Merkez bankası", "kind": "aktör", "body": "Ufuk: yıllar. Amaç: enflasyon, istihdam, istikrar. İz: faiz zemini, rejim.", "poi": [{"t": "RBA 4.85% / RBNZ 2.75%, fark ve beklenti yolu", "p": "research/audnzd/REPORT.md"}]}, {"id": "inst", "name": "Kurum / hedger", "kind": "aktör", "body": "Ufuk: ay–çeyrek. Amaç: riski dengelemek. İz: portföy dengeleme, ay sonu akışları."}, {"id": "mm", "name": "Likidite sağlayıcı", "kind": "aktör", "body": "Ufuk: dakika–gün. Amaç: envanteri yönetmek. İz: likidite arayışı, stop süpürmesi.", "poi": [{"t": "Likidite modülü (m6)", "u": "https://omerkaz.github.io/smc-temeli/"}]}, {"id": "cta", "name": "Sistematik (CTA)", "kind": "aktör", "body": "Ufuk: hafta–ay. Amaç: trend takibi. İz: trendi büyütmek."}, {"id": "crowd", "name": "Kalabalık", "kind": "aktör", "body": "Ufuk: gün–hafta. Kısıt: teminat, stop-out. İz: coşku, panik, aşırı uzama.", "poi": [{"t": "Prop sektörü: ödeme alanlar ~%7", "p": "research/prop_firms/industry.md"}]}, {"id": "hier", "name": "Ufuk hiyerarşisi", "kind": "ilişki", "status": "T", "body": "Uzun ufuk nereye, kısa ufuk nasıl gidileceğini belirler. AUDNZD ile AU–NZ 2y tahvil farkı korelasyonu 104 haftada 0.93.", "evidence": "Tek parite, tek dönem.", "falsifier": "Korelasyonun dağılması ya da başka paritelerde tutmaması.", "poi": [{"t": "AUDNZD raporu §2", "p": "research/audnzd/REPORT.md"}]}, {"id": "align", "name": "Ufuklar hizalıysa göç, çatışıyorsa denge", "kind": "ilişki", "status": "M", "body": "Makro + akış + kalabalık aynı yöndeyse trend; değilse aralık.", "falsifier": "Hizalanma önceden ölçülebilir bir skora çevrilirse test edilebilir."}]}, {"id": "states", "title": "3 · Durumlar", "lead": "İki eksen, dört durum: denge ↔ göç × sakin ↔ oynak. Durum tahmin edilebilir; yön edilemez.", "nodes": [{"id": "volc", "name": "Oynaklık kalıcıdır ve √zaman ile ölçeklenir", "kind": "iddia", "status": "T", "body": "Kalibre dokunma olasılıkları 11 sembolde OOS tuttu. Brier: saf formül 0.133 → kalibre 0.073 (%46 iyi). σ ≈ ortalama aralık ÷ 1.6 her sembolde.", "falsifier": "Kalibrasyon farkının OOS'ta 10 puanı aşması.", "poi": [{"t": "Yas v3 raporu", "p": "research/yas_pivots/REPORT_v3.md"}, {"t": "Çoklu varlık intel", "p": "research/yas_pivots/INTEL.md"}, {"t": "Pine: Yas Pivots v3", "p": "pine/yas_pivots_v3.pine"}]}, {"id": "bal", "name": "Denge / göç ayrımı", "kind": "kavram", "status": "A", "body": "Fiyat önceki haftanın aralığında mı, dışında mı? Auction Market Theory, Wyckoff, AMD aynı ikiliğin dilleri.", "falsifier": "Haftalık testte 'aralık içi' haftaların karşı uca dönme oranı rastgele haftalardan farksızsa."}, {"id": "trendgate", "name": "Gün içi trend kapısı", "kind": "iddia", "status": "Y", "body": "Günlük SMA50 / 60 günlük momentum yönünde, 96 mum içinde 2R: rastgele yönden farksız (1s: −0.003R).", "poi": [{"t": "Zincir testi", "p": "research/fvg_lab/REPORT_chain.md"}]}, {"id": "trendweek", "name": "Haftalık/aylık trend primi", "kind": "iddia", "status": "A", "body": "Literatürde en sağlam yön katmanı (zaman serisi momentumu). Kendi ölçeğinde henüz test etmedik.", "falsifier": "20 haftalık yönde 2–6 haftalık pozisyon, swap dahil, OOS'ta placebo'yu geçmezse."}]}, {"id": "mech", "title": "4 · Mekanizmalar ve seviyeler", "lead": "Seviyeler haritaya aittir, araziye değil. Yer verirler; yön vermezler.", "nodes": [{"id": "liq", "name": "Likidite çekimi", "kind": "iddia", "status": "T", "body": "Fiyat emir yoğunluğuna yönelir. FVG kutuları rastgele kutudan +2–6 puan daha sık tepki verir; her TF, IS ve OOS.", "evidence": "Etki küçük; mutlak beklenti her varyantta negatif.", "poi": [{"t": "FVG tepki profili", "p": "research/fvg_lab/REPORT_reaction.md"}, {"t": "FVG varyantları", "p": "research/fvg_lab/REPORT.md"}]}, {"id": "revedge", "name": "Seviyede dönüş edge'i", "kind": "iddia", "status": "Y", "body": "Yas pivotları +2.4 puan [−0.9, +5.4]; Gann L4/U4 → MID %39–46 vs rastgele %42–47; hacim profili POC'ta %36.", "poi": [{"t": "Yas pivot testi", "p": "research/yas_pivots/REPORT.md"}, {"t": "Gann kırılımları", "p": "research/gann_breaks/REPORT.md"}, {"t": "Hacim profili", "p": "research/vp_confluence/REPORT.md"}]}, {"id": "zone", "name": "Bölge girişi (Mentor göstergesi)", "kind": "iddia", "status": "Y", "body": "v3 OOS −1.3 puan, v4 −5.1 puan placebo'ya göre.", "poi": [{"t": "v3/v4 karşılaştırma", "p": "indicator_lab/compare_v3_v4.md"}, {"t": "v4 değerlendirme", "p": "indicator_lab/eval_report_v4.md"}]}, {"id": "cheap", "name": "Ucuzda al / pahalıda sat (gün içi)", "kind": "iddia", "status": "Y", "body": "G144 kutu bias'ı −4.2 puan OOS; zincirde 'yer' katmanı 0 ya da negatif.", "poi": [{"t": "G144 değerlendirme", "p": "indicator_lab/eval_g144_report.md"}, {"t": "Zincir testi", "p": "research/fvg_lab/REPORT_chain.md"}]}, {"id": "gannconf", "name": "Gann seviyesi çakışması", "kind": "iddia", "status": "Y", "body": "Gann çizgileri rastgele ızgaradan farksız; FVG'ye katkısı yok (1s +0.005R).", "poi": [{"t": "FVG × Gann", "p": "research/fvg_lab/REPORT_gann_fvg.md"}, {"t": "Gann kutu uzunluğu", "p": "research/gann_box_len/REPORT.md"}]}, {"id": "stop", "name": "Dar stop zarar verir", "kind": "iddia", "status": "T", "body": "FVG'de kutu stop'u yerine 1 ATR: 1s 1R'de −0.57R → −0.12R. Kutu sık sık bir kez delinip sonra tepki verir.", "poi": [{"t": "Tepki profili", "p": "research/fvg_lab/REPORT_reaction.md"}]}, {"id": "fib", "name": "Piyasa harmoniktir (Fibonacci)", "kind": "iddia", "status": "M", "body": "Bacağa çekilen retracement seviyeleri çekim göstermedi (1.02; 1.00 = çekim yok). Çok çizgi = her zaman birine yakın. %50'nin gerekçesi müzayede (adil değer), Fibonacci değil.", "falsifier": "Ön kayıtlı: 0.618/0.786'da dokunuşta tepki, aynı sayıda rastgele orana göre.", "poi": [{"t": "Gann kutu uzunluğu (retracement çekimi)", "p": "research/gann_box_len/REPORT.md"}]}, {"id": "manip", "name": "Akıllı para manipüle eder", "kind": "iddia", "status": "M", "body": "Ölçülebilir hali likidite arayışı. Test formu: PWH süpürülüp kapanış içeride kalırsa PWL'ye ulaşma oranı rastgele haftalardan yüksek mi?", "falsifier": "Bu oran rastgele haftalardan farksız çıkarsa."}]}, {"id": "events", "title": "5 · Olaylar ve sürpriz", "lead": "Fiyatı rakam değil sürpriz oynatır: gerçekleşen − beklenen. İşaret rejime bağlıdır.", "nodes": [{"id": "surprise", "name": "Sürpriz yeniden fiyatlamayı tetikler", "kind": "iddia", "status": "A", "body": "Literatürde güçlü. Bizde test edilmedi: CPI/NFP/PCE sürprizi → 1–5 gün sürüklenme.", "falsifier": "Sürpriz yönünde getiri rastgele günlerden farksızsa."}, {"id": "carry", "name": "Carry ve swap", "kind": "kavram", "status": "T", "body": "Swing'de maliyet = swap. AUDNZD long +0.352 pip/gün, short −0.804. Brent short Haziran'a kadar ≈ −$21/varil (başabaş 77.6).", "poi": [{"t": "AUDNZD raporu", "p": "research/audnzd/REPORT.md"}]}]}, {"id": "method", "title": "6 · Yöntem", "lead": "P1 → geçici teori → hata eleme → P2. Koşulsuz kehanet bilim değildir; her anlatı kendi yanlışlayıcısını taşır.", "nodes": [{"id": "placebo", "name": "Placebo + IS/OOS + ön kayıt", "kind": "kural", "body": "Aynı geometri, rastgele zaman. Bir seferde tek değişken. Sonuçtan önce kayıt. 28 serinin birkaçı şansla pozitif çıkar.", "poi": [{"t": "Pine regresyon laboratuvarı", "p": "indicator_lab/README.md"}]}, {"id": "nosave", "name": "Kurtarıcı hipotezi reddet", "kind": "kural", "body": "'Bu sembolde değil ama şunda çalışıyor' ön kayıt yoksa geçersiz. Örnek: FVG×Gann 4s CONF+ALIGN +0.11 → sadece gelecekte doğrulanacak hipotez."}, {"id": "cond", "name": "Koşullu tahmin", "kind": "kural", "body": "Bilimsel: 'Eğer RBNZ artırır ve 2y fark < 0.75 → AUDNZD 1.18–1.20 eğilimi artar.' Kehanet: 'AUDNZD 1.28'e gider.'"}, {"id": "selfrule", "name": "En güçlü inanca en sert test", "kind": "kural", "body": "'Ucuzda karşı-trend büyük lot' gün içi ölçekte yanlışlandı; haftalık ölçekte henüz test edilmedi.", "poi": [{"t": "Hesap denetimi", "p": "research/audit_2026-10/REPORT.md"}]}]}], "weekly_template": {"prompts": [{"k": "state", "q": "Durum: denge mi göç mü? Sakin mi oynak mı?"}, {"k": "actors", "q": "Aktörler: her ufukta kim baskın? Yönleri aynı mı?"}], "hint": "2–4 koşullu varsayım. Her birine olasılık (%), yanlışlayıcı ve pencere yaz. Pencere kapanınca 'oldu / olmadı' işaretle."}};
+const KEY="ontology.journal.v1";
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nodes=O.sections.flatMap(s=>s.nodes.map(n=>({...n,sec:s.id})));
+const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
+let J=JSON.parse(localStorage.getItem(KEY)||'{"weeks":[]}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(J));
+const poiHref=p=>p.u?p.u:O.repo+p.p;
+let hidden=new Set();
+$("#principle").textContent=O.principle;
+// ---------- map ----------
+function legend(){
+ $("#legend").innerHTML=Object.entries(O.statuses).map(([k,v])=>`<span class="lg ${hidden.has(k)?'off':''}" data-k="${k}" title="${esc(v.desc)}"><span class="st ${k}">${k}</span>${esc(v.label)}</span>`).join("")+`<span class="lg ${hidden.has('_')?'off':''}" data-k="_"><span class="st" style="background:#9a958c">·</span>statüsüz (kavram/kural)</span>`;
+ document.querySelectorAll(".lg").forEach(e=>e.onclick=()=>{const k=e.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);legend();renderMap()});
+}
+function hypCount(id){let n=0;J.weeks.forEach(w=>w.hyps.forEach(h=>{if(h.node===id)n++}));return n}
+function renderMap(){
+ $("#sections").innerHTML=O.sections.map(s=>{
+  const ns=s.nodes.filter(n=>!hidden.has(n.status||'_'));
+  if(!ns.length)return"";
+  return `<section id="s-${s.id}"><h2>${esc(s.title)}</h2><p class="lead">${esc(s.lead)}</p><div class="grid">`+ns.map(n=>{
+   const c=hypCount(n.id);
+   return `<div class="node ${n.status||''}" id="n-${n.id}">${c?`<span class="mine">${c} varsayım</span>`:''}
+   <h3><span>${esc(n.name)}</span>${n.status?`<span class="st ${n.status}">${n.status}</span>`:`<span class="kind">${esc(n.kind)}</span>`}</h3>
+   <p>${esc(n.body)}</p>${n.evidence?`<p class="ev">Not: ${esc(n.evidence)}</p>`:''}
+   ${n.falsifier?`<div class="fx"><b>Yanlışlayıcı:</b> ${esc(n.falsifier)}</div>`:''}
+   ${(n.poi||[]).length?`<div class="poi">${n.poi.map(p=>`<a href="${esc(poiHref(p))}" target="_blank" rel="noopener">${esc(p.t)}</a>`).join("")}</div>`:''}</div>`}).join("")+`</div></section>`}).join("");
+}
+// ---------- journal ----------
+function nodeOptions(sel){return `<option value="">—</option>`+O.sections.map(s=>`<optgroup label="${esc(s.title)}">`+s.nodes.map(n=>`<option value="${n.id}" ${n.id===sel?'selected':''}>${esc(n.name)}</option>`).join("")+`</optgroup>`).join("")}
+function hypRow(h={}){
+ const d=document.createElement("div");d.className="row hyp";
+ d.innerHTML=`<div><label>Koşullu varsayım (eğer … ise …)</label><input class="h-t" value="${esc(h.text||'')}" placeholder="Eğer PWH süpürülüp kapanış içeride kalırsa, PWL'ye gider"></div>
+ <div><label>Olasılık %</label><input class="h-p" type="number" min="1" max="99" value="${h.p??''}"></div>
+ <div><label>Yanlışlayıcı</label><input class="h-f" value="${esc(h.fals||'')}" placeholder="Cuma kapanışı PWH üstünde"></div>
+ <div><label>Pencere sonu</label><input class="h-d" type="date" value="${h.until||''}"></div>
+ <div><label>Düğüm</label><select class="h-n">${nodeOptions(h.node||$("#nodeSel").value)}</select></div>`;
+ $("#hyps").appendChild(d);
+}
+function setupJournal(){
+ const t=new Date();t.setDate(t.getDate()-((t.getDay()+6)%7));$("#wk").value=t.toISOString().slice(0,10);
+ $("#nodeSel").innerHTML=nodeOptions("");
+ $("#prompts").innerHTML=O.weekly_template.prompts.map(p=>`<label>${esc(p.q)}</label><textarea data-k="${p.k}"></textarea>`).join("");
+ $("#hint").textContent=O.weekly_template.hint;
+ $("#hyps").innerHTML="";hypRow();hypRow();
+ $("#addH").onclick=()=>hypRow();
+ $("#saveW").onclick=()=>{
+  const hyps=[...document.querySelectorAll(".hyp")].map(r=>({text:r.querySelector(".h-t").value.trim(),p:+r.querySelector(".h-p").value,fals:r.querySelector(".h-f").value.trim(),until:r.querySelector(".h-d").value,node:r.querySelector(".h-n").value,outcome:null})).filter(h=>h.text&&h.p>0&&h.p<100);
+  if(!hyps.length){alert("En az bir varsayım + olasılık (1–99) gerekli.");return}
+  const notes={};document.querySelectorAll("#prompts textarea").forEach(t=>notes[t.dataset.k]=t.value.trim());
+  J.weeks.unshift({id:Date.now(),week:$("#wk").value,sym:$("#sym").value.trim(),notes,hyps});save();setupJournal();renderAll();
+ };
+}
+function renderWeeks(){
+ if(!J.weeks.length){$("#weeks").innerHTML='<p class="muted">Henüz kayıt yok.</p>';return}
+ const today=new Date().toISOString().slice(0,10);
+ $("#weeks").innerHTML=J.weeks.map(w=>`<div style="margin:10px 0 16px"><b>${esc(w.week)}</b> · ${esc(w.sym||'')} <button class="btn g s" data-del="${w.id}">sil</button>
+ ${Object.entries(w.notes||{}).filter(([k,v])=>v).map(([k,v])=>`<div class="muted">${esc(k)}: ${esc(v)}</div>`).join("")}
+ <table><tr><th>Varsayım</th><th>%</th><th>Yanlışlayıcı</th><th>Pencere</th><th>Düğüm</th><th>Sonuç</th></tr>`+
+ w.hyps.map((h,i)=>{const due=h.until&&h.until<=today&&h.outcome===null;
+  return `<tr><td>${esc(h.text)}</td><td>${h.p}</td><td>${esc(h.fals)}</td><td>${esc(h.until)}${due?' <b style="color:var(--Y)">· puanla</b>':''}</td><td>${h.node&&byId[h.node]?`<a href="#n-${h.node}" data-go="${h.node}">${esc(byId[h.node].name)}</a>`:'—'}</td>
+  <td>${h.outcome===null?`<button class="btn s" data-o="${w.id}|${i}|1">oldu</button> <button class="btn g s" data-o="${w.id}|${i}|0">olmadı</button>`:(h.outcome?'✓ oldu':'✗ olmadı')+` <button class="btn g s" data-o="${w.id}|${i}|x">geri al</button>`}</td></tr>`}).join("")+`</table></div>`).join("");
+ document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const [wid,i,o]=b.dataset.o.split("|");const w=J.weeks.find(x=>x.id==wid);w.hyps[+i].outcome=o==="x"?null:+o;save();renderAll()});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Bu hafta silinsin mi?")){J.weeks=J.weeks.filter(x=>x.id!=b.dataset.del);save();renderAll()}});
+ document.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();show("map");setTimeout(()=>document.getElementById("n-"+a.dataset.go)?.scrollIntoView({block:"center"}),50)});
+}
+// ---------- scoring ----------
+function scored(){return J.weeks.flatMap(w=>w.hyps.filter(h=>h.outcome!==null).map(h=>({...h,week:w.week})))}
+function renderScore(){
+ const S=scored(),n=S.length;
+ if(!n){$("#kpis").innerHTML='<p class="muted">Puanlanmış varsayım yok. Defterde pencere kapanınca "oldu / olmadı" işaretle.</p>';$("#cal").innerHTML="";$("#bynode").innerHTML="";$("#calnote").textContent="";return}
+ const brier=S.reduce((a,h)=>a+Math.pow(h.p/100-h.outcome,2),0)/n;
+ const base=S.reduce((a,h)=>a+h.outcome,0)/n;
+ const bBase=S.reduce((a,h)=>a+Math.pow(base-h.outcome,2),0)/n;
+ const skill=bBase>0?1-brier/bBase:0;
+ const meanP=S.reduce((a,h)=>a+h.p,0)/n/100;
+ $("#kpis").innerHTML=`<div class="kpi"><b>${n}</b><span>puanlanan varsayım</span></div><div class="kpi"><b>${brier.toFixed(3)}</b><span>Brier (düşük iyi)</span></div>
+ <div class="kpi"><b style="color:${skill>0?'var(--T)':'var(--Y)'}">${(skill*100).toFixed(0)}%</b><span>beceri, taban orana göre</span></div>
+ <div class="kpi"><b>${(meanP*100).toFixed(0)}% → ${(base*100).toFixed(0)}%</b><span>ort. söylenen → gerçekleşen (${meanP>base+.05?'aşırı iyimser':meanP<base-.05?'aşırı temkinli':'dengeli'})</span></div>`;
+ const bins=[[0,20],[20,40],[40,60],[60,80],[80,100]].map(([a,b])=>{const xs=S.filter(h=>h.p>=a&&(h.p<b||b===100));return{a,b,n:xs.length,p:xs.length?xs.reduce((s,h)=>s+h.p,0)/xs.length/100:0,o:xs.length?xs.reduce((s,h)=>s+h.outcome,0)/xs.length:0}});
+ $("#cal").innerHTML=bins.map(x=>`<div title="${x.n} varsayım"><i class="p" style="height:${x.p*100}%"></i><i class="o" style="height:${x.o*100}%"></i><small>${x.a}–${x.b}% (${x.n})</small></div>`).join("");
+ $("#calnote").textContent=n<30?`Örneklem küçük (${n}). Kalibrasyon yorumu için ≥30, güvenilir beceri için ≥100 varsayım gerekir.`:"";
+ const g={};S.forEach(h=>{const k=h.node||"_";(g[k]=g[k]||[]).push(h)});
+ $("#bynode").innerHTML=`<table><tr><th>Düğüm</th><th>Statü</th><th>n</th><th>ort. %</th><th>gerçekleşen</th><th>Brier</th></tr>`+Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([k,xs])=>{const nd=byId[k];const b=xs.reduce((a,h)=>a+Math.pow(h.p/100-h.outcome,2),0)/xs.length;
+  return `<tr><td>${nd?esc(nd.name):'(düğümsüz)'}</td><td>${nd&&nd.status?`<span class="st ${nd.status}">${nd.status}</span>`:''}</td><td>${xs.length}</td><td>${(xs.reduce((a,h)=>a+h.p,0)/xs.length).toFixed(0)}</td><td>${(xs.reduce((a,h)=>a+h.outcome,0)/xs.length*100).toFixed(0)}%</td><td>${b.toFixed(3)}</td></tr>`}).join("")+`</table>`;
+}
+// ---------- self-audit ----------
+function renderAudit(){
+ const items=[],c={T:0,Y:0,A:0,M:0,_:0};
+ nodes.forEach(n=>c[n.status||'_']++);
+ const claims=nodes.filter(n=>n.status);
+ const noFals=claims.filter(n=>(n.status==='M'||n.status==='A')&&!n.falsifier);
+ const noPoi=claims.filter(n=>(n.status==='T'||n.status==='Y')&&!(n.poi||[]).length);
+ const ok=(b,t)=>items.push(`<li>${b?'✓':'✗'} ${t}</li>`);
+ ok(noFals.length===0,`Her açık/metafizik iddianın bir yanlışlayıcısı var${noFals.length?': eksik → '+noFals.map(n=>esc(n.name)).join(", "):''}.`);
+ ok(noPoi.length===0,`Her test edilmiş/yanlışlanmış iddia geçmiş çalışmaya bağlanıyor${noPoi.length?': eksik → '+noPoi.map(n=>esc(n.name)).join(", "):''}.`);
+ ok(c.Y>0,`Harita kendi yanlışlanmış iddialarını gösteriyor (${c.Y} adet). Yanlışlanma yoksa harita test edilmiyordur.`);
+ ok(c.M<=c.T+c.Y,`Metafizik (${c.M}) ≤ test edilmiş + yanlışlanmış (${c.T+c.Y}).`);
+ const S=scored(),touched=new Set(J.weeks.flatMap(w=>w.hyps.map(h=>h.node)).filter(Boolean));
+ const openA=nodes.filter(n=>n.status==='A');
+ ok(openA.every(n=>touched.has(n.id)),`Açık varsayımlar defterde takip ediliyor: ${openA.filter(n=>touched.has(n.id)).length}/${openA.length}${openA.some(n=>!touched.has(n.id))?' · takipsiz: '+openA.filter(n=>!touched.has(n.id)).map(n=>esc(n.name)).join(", "):''}.`);
+ const today=new Date().toISOString().slice(0,10),due=J.weeks.flatMap(w=>w.hyps).filter(h=>h.until&&h.until<=today&&h.outcome===null).length;
+ ok(due===0,`Penceresi kapanmış ama puanlanmamış varsayım: ${due}.`);
+ const extreme=J.weeks.flatMap(w=>w.hyps).filter(h=>h.p>=90||h.p<=10).length,tot=J.weeks.flatMap(w=>w.hyps).length;
+ ok(!tot||extreme/tot<0.3,`Aşırı emin varsayım (%≥90 ya da ≤10): ${extreme}/${tot}. Kesinlik kehanete yaklaşır.`);
+ const unc=J.weeks.flatMap(w=>w.hyps).filter(h=>!/eğer|ise|if /i.test(h.text)).length;
+ ok(!tot||unc===0,`Koşulsuz yazılmış varsayım ("eğer … ise" yok): ${unc}/${tot}.`);
+ if(S.length>=30){const b=S.reduce((a,h)=>a+Math.pow(h.p/100-h.outcome,2),0)/S.length;const base=S.reduce((a,h)=>a+h.outcome,0)/S.length;const bb=S.reduce((a,h)=>a+Math.pow(base-h.outcome,2),0)/S.length;ok(b<bb,`Sezgi taban orandan iyi mi? Brier ${b.toFixed(3)} vs taban ${bb.toFixed(3)}.`)}
+ else items.push(`<li>· Sezgi becerisi için ≥30 puanlı varsayım gerekiyor (şu an ${S.length}).</li>`);
+ $("#selfaudit").innerHTML=items.join("");
+ $("#inventory").innerHTML=`<table><tr><th>Statü</th><th>Adet</th><th>Düğümler</th></tr>`+Object.entries(O.statuses).map(([k,v])=>`<tr><td><span class="st ${k}">${k}</span> ${esc(v.label)}</td><td>${c[k]}</td><td>${nodes.filter(n=>n.status===k).map(n=>`<a href="#n-${n.id}" data-go="${n.id}">${esc(n.name)}</a>`).join(" · ")}</td></tr>`).join("")+`</table>`;
+ document.querySelectorAll("#inventory [data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();show("map");setTimeout(()=>document.getElementById("n-"+a.dataset.go)?.scrollIntoView({block:"center"}),50)});
+}
+// ---------- io / nav ----------
+$("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(J,null,1)],{type:"application/json"}));a.download="ontology_journal_"+new Date().toISOString().slice(0,10)+".json";a.click()};
+$("#imp").onclick=()=>$("#impf").click();
+$("#impf").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.weeks))throw 0;J=d;save();renderAll()}catch{alert("Geçersiz dosya")}})};
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));localStorage.setItem("ontology.view",v)}
+document.querySelectorAll("nav [data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function renderAll(){renderMap();renderWeeks();renderScore();renderAudit()}
+legend();setupJournal();renderAll();show(localStorage.getItem("ontology.view")||"map");
+</script></body></html>
