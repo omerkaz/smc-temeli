@@ -72,7 +72,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 <button data-v="score">Kalibrasyon</button>
 <button data-v="audit">Öz-denetim</button>
 <span class="sp"></span>
-<button id="exp" class="g">Dışa aktar</button><button id="imp" class="g">İçe aktar</button>
+<span id="sync" class="muted" style="font-size:12px"></span><button id="ghb" class="g">GitHub</button><button id="exp" class="g">Dışa aktar</button><button id="imp" class="g">İçe aktar</button>
 <input type="file" id="impf" accept=".json" style="display:none">
 </div></nav>
 <main>
@@ -110,8 +110,22 @@ const KEY="ontology.journal.v1";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nodes=O.sections.flatMap(s=>s.nodes.map(n=>({...n,sec:s.id})));
 const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
-let J=JSON.parse(localStorage.getItem(KEY)||'{"weeks":[]}');
-const save=()=>localStorage.setItem(KEY,JSON.stringify(J));
+let J=JSON.parse(localStorage.getItem(KEY)||'{"weeks":[]}');J.deleted=J.deleted||[];
+// ---------- GitHub sync (private repo omerkaz/ontology-journal, journal.json) ----------
+const GH={repo:"omerkaz/ontology-journal",path:"journal.json",tk:()=>localStorage.getItem("ontology.gh")||"",sha:null,busy:false,again:false};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+const b64e=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b)};
+function merge(a,b){const del=[...new Set([...(a.deleted||[]),...(b.deleted||[])])];const m={};[...(a.weeks||[]),...(b.weeks||[])].forEach(w=>{const o=m[w.id];if(!o||(w.u||0)>(o.u||0))m[w.id]=w});return{weeks:Object.values(m).filter(w=>!del.includes(w.id)).sort((x,y)=>(y.week||"").localeCompare(x.week||"")||y.id-x.id),deleted:del}}
+function sync(t,c){const e=$("#sync");if(e){e.textContent=t;e.style.color=c||""}}
+async function ghGet(){const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}?ref=main&t=${Date.now()}`,{headers:{Authorization:"Bearer "+GH.tk(),Accept:"application/vnd.github+json"},cache:"no-store"});if(!r.ok)throw new Error(r.status);const d=await r.json();GH.sha=d.sha;return JSON.parse(b64d(d.content))}
+async function pull(){if(!GH.tk()){sync("● yerel (GitHub bağlı değil)","var(--A)");return}try{sync("↻ çekiliyor…");const R=await ghGet();const M=merge(J,R);const changed=JSON.stringify(M)!==JSON.stringify(R);J=M;localStorage.setItem(KEY,JSON.stringify(J));renderAll();if(changed)await push();else sync("✓ GitHub ile eşit","var(--T)")}catch(e){sync("✗ GitHub: "+e.message+(e.message=="401"||e.message=="404"?" (token?)":""),"var(--Y)")}}
+async function push(){if(!GH.tk())return;if(GH.busy){GH.again=true;return}GH.busy=true;sync("↑ kaydediliyor…");
+ for(let k=0;k<3;k++){try{if(!GH.sha){const R=await ghGet();J=merge(J,R)}
+  const r=await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`,{method:"PUT",headers:{Authorization:"Bearer "+GH.tk(),Accept:"application/vnd.github+json"},body:JSON.stringify({message:"journal "+new Date().toISOString().slice(0,16),content:b64e(JSON.stringify(J,null,1)),sha:GH.sha,branch:"main"})});
+  if(r.status==409||r.status==422){GH.sha=null;continue}if(!r.ok)throw new Error(r.status);GH.sha=(await r.json()).content.sha;localStorage.setItem(KEY,JSON.stringify(J));renderAll();sync("✓ GitHub'a kaydedildi "+new Date().toLocaleTimeString().slice(0,5),"var(--T)");break}
+  catch(e){sync("✗ kaydedilemedi: "+e.message+" (yerelde duruyor)","var(--Y)");break}}
+ GH.busy=false;if(GH.again){GH.again=false;push()}}
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(J));push()};
 const poiHref=p=>p.u?p.u:O.repo+p.p;
 let hidden=new Set();
 $("#principle").textContent=O.principle;
@@ -155,7 +169,7 @@ function setupJournal(){
   const hyps=[...document.querySelectorAll(".hyp")].map(r=>({text:r.querySelector(".h-t").value.trim(),p:+r.querySelector(".h-p").value,fals:r.querySelector(".h-f").value.trim(),until:r.querySelector(".h-d").value,node:r.querySelector(".h-n").value,outcome:null})).filter(h=>h.text&&h.p>0&&h.p<100);
   if(!hyps.length){alert("En az bir varsayım + olasılık (1–99) gerekli.");return}
   const notes={};document.querySelectorAll("#prompts textarea").forEach(t=>notes[t.dataset.k]=t.value.trim());
-  J.weeks.unshift({id:Date.now(),week:$("#wk").value,sym:$("#sym").value.trim(),notes,hyps});save();setupJournal();renderAll();
+  J.weeks.unshift({id:Date.now(),u:Date.now(),week:$("#wk").value,sym:$("#sym").value.trim(),notes,hyps});save();setupJournal();renderAll();
  };
 }
 function renderWeeks(){
@@ -167,8 +181,8 @@ function renderWeeks(){
  w.hyps.map((h,i)=>{const due=h.until&&h.until<=today&&h.outcome===null;
   return `<tr><td>${esc(h.text)}</td><td>${h.p}</td><td>${esc(h.fals)}</td><td>${esc(h.until)}${due?' <b style="color:var(--Y)">· puanla</b>':''}</td><td>${h.node&&byId[h.node]?`<a href="#n-${h.node}" data-go="${h.node}">${esc(byId[h.node].name)}</a>`:'—'}</td>
   <td>${h.outcome===null?`<button class="btn s" data-o="${w.id}|${i}|1">oldu</button> <button class="btn g s" data-o="${w.id}|${i}|0">olmadı</button>`:(h.outcome?'✓ oldu':'✗ olmadı')+` <button class="btn g s" data-o="${w.id}|${i}|x">geri al</button>`}</td></tr>`}).join("")+`</table></div>`).join("");
- document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const [wid,i,o]=b.dataset.o.split("|");const w=J.weeks.find(x=>x.id==wid);w.hyps[+i].outcome=o==="x"?null:+o;save();renderAll()});
- document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Bu hafta silinsin mi?")){J.weeks=J.weeks.filter(x=>x.id!=b.dataset.del);save();renderAll()}});
+ document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const [wid,i,o]=b.dataset.o.split("|");const w=J.weeks.find(x=>x.id==wid);w.hyps[+i].outcome=o==="x"?null:+o;w.u=Date.now();save();renderAll()});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Bu hafta silinsin mi?")){J.deleted.push(+b.dataset.del);J.weeks=J.weeks.filter(x=>x.id!=b.dataset.del);save();renderAll()}});
  document.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();show("map");setTimeout(()=>document.getElementById("n-"+a.dataset.go)?.scrollIntoView({block:"center"}),50)});
 }
 // ---------- scoring ----------
@@ -221,9 +235,11 @@ function renderAudit(){
 // ---------- io / nav ----------
 $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(J,null,1)],{type:"application/json"}));a.download="ontology_journal_"+new Date().toISOString().slice(0,10)+".json";a.click()};
 $("#imp").onclick=()=>$("#impf").click();
-$("#impf").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.weeks))throw 0;J=d;save();renderAll()}catch{alert("Geçersiz dosya")}})};
+$("#impf").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.weeks))throw 0;J=merge(J,d);save();renderAll()}catch{alert("Geçersiz dosya")}})};
 function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));localStorage.setItem("ontology.view",v)}
 document.querySelectorAll("nav [data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
 function renderAll(){renderMap();renderWeeks();renderScore();renderAudit()}
-legend();setupJournal();renderAll();show(localStorage.getItem("ontology.view")||"map");
+$("#ghb").onclick=()=>{const cur=GH.tk();const t=prompt("GitHub token (fine-grained, sadece omerkaz/ontology-journal · Contents: Read and write). Bu cihazda saklanır; boş bırakırsan bağlantı kesilir.\nOluştur: github.com/settings/personal-access-tokens/new",cur?"(kayıtlı — değiştirmek için yeni token yapıştır)":"");if(t===null||t.startsWith("(kayıtlı"))return;t.trim()?localStorage.setItem("ontology.gh",t.trim()):localStorage.removeItem("ontology.gh");GH.sha=null;pull()};
+window.addEventListener("focus",()=>{if(GH.tk()&&!GH.busy)pull()});
+legend();setupJournal();renderAll();pull();show(localStorage.getItem("ontology.view")||"map");
 </script></body></html>
